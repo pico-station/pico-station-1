@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "buttons.h"
 #include "pico/stdlib.h"
+#include "hardware/sync.h"
 
 #define BTN_PIN 15
 

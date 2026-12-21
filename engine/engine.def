@@ -1,0 +1,128 @@
+#include "engine_types.h"
+/* Start the hardware layer (HAL) and the engine. */
+ENGINE(bool, engine_initialize, (void))
+
+/* Show the launcher. Never returns. */
+ENGINE(void, engine_run_launcher, (const game_t* const* games, uint8_t game_count))
+
+/* Run one game until it exits. */
+ENGINE(void, engine_run_game, (const game_t* game))
+
+/* End the running game after the current tick. */
+ENGINE(void, engine_exit_game, (void))
+
+
+/* ============================================================ scenes */
+
+/* Remove every scene and start this one. */
+ENGINE(void, scene_set, (const scene_t* scene))
+
+/* Put a scene on top of the stack. */
+ENGINE(void, scene_push, (const scene_t* scene))
+
+/* Remove the top scene. */
+ENGINE(void, scene_pop, (void))
+
+/* Get the scene on top of the stack, or NULL. */
+ENGINE(const scene_t*, scene_get_current, (void))
+
+
+/* ============================================================ drawing */
+
+/* Fill the whole screen with one colour. */
+ENGINE(void, graphics_clear_screen, (color_t color))
+
+/* A filled rectangle with its top-left corner at (x, y). */
+ENGINE(void, graphics_draw_filled_rectangle,
+    (int16_t x, int16_t y, int16_t width, int16_t height, color_t color))
+
+/* The 1-pixel outline of a rectangle. */
+ENGINE(void, graphics_draw_rectangle_outline,
+    (int16_t x, int16_t y, int16_t width, int16_t height, color_t color))
+
+/* Text with the built-in 8x8 font.
+ * scale 1 = 8 px high letters, 2 = 16 px, etc. */
+ENGINE(void, graphics_draw_text,
+    (int16_t x, int16_t y, const char* text, color_t color, uint8_t scale))
+
+/* Draw a whole number as text. */
+ENGINE(void, graphics_draw_number,
+    (int16_t x, int16_t y, int32_t number, color_t color, uint8_t scale))
+
+/* Width in pixels of a text. */
+ENGINE(int16_t, graphics_get_text_width,
+    (const char* text, uint8_t scale))
+
+
+/* ============================================================ input */
+
+/* The joystick direction right now. */
+ENGINE(joystick_direction_t, input_get_joystick_direction, (void))
+
+/* True in the tick the joystick direction changed. */
+ENGINE(bool, input_joystick_direction_changed, (void))
+
+/* -1 left, +1 right, 0 otherwise. */
+ENGINE(int8_t, input_get_joystick_x, (void))
+
+/* -1 up, +1 down, 0 otherwise. */
+ENGINE(int8_t, input_get_joystick_y, (void))
+
+/* True while the button is held down. */
+ENGINE(bool, input_is_button_held, (button_t button))
+
+/* True in the one tick after the button went down. */
+ENGINE(bool, input_was_button_pressed, (button_t button))
+
+/* True in the one tick after the button went up. */
+ENGINE(bool, input_was_button_released, (button_t button))
+
+
+/* ============================================================ game objects */
+
+/* Spawn an object at the given position. */
+ENGINE(game_object_t*, object_spawn,
+    (const object_type_t* type, float x, float y))
+
+/* Remove an object. */
+ENGINE(void, object_destroy, (game_object_t* object))
+
+/* Remove every object at once. */
+ENGINE(void, objects_destroy_all, (void))
+
+/* Update all objects, including movement and collisions. */
+ENGINE(void, objects_update_all, (rectangle_t play_area))
+
+/* Draw every object. */
+ENGINE(void, objects_draw_all, (void))
+
+/* True if two objects overlap. */
+ENGINE(bool, objects_are_overlapping,
+    (const game_object_t* first_object, const game_object_t* second_object))
+
+/* Find the first object of a given type, or NULL. */
+ENGINE(game_object_t*, object_find_first, (const object_type_t* type))
+
+/* Count objects of a given type. */
+ENGINE(int, object_count, (const object_type_t* type))
+
+
+/* ============================================================ menu */
+
+/* Update the menu and return the selected item or a menu status. */
+ENGINE(int, menu_update, (menu_t* menu))
+
+/* Draw the menu. */
+ENGINE(void, menu_draw, (const menu_t* menu))
+
+
+/* ============================================================ helpers */
+
+/* Milliseconds since engine_initialize(). */
+ENGINE(uint32_t, engine_get_time_milliseconds, (void))
+
+/* Random number from 0 to maximum - 1. */
+ENGINE(uint32_t, engine_get_random_number, (uint32_t maximum))
+
+/* Print a message over USB serial. */
+ENGINE(void, engine_log, (const char* format, ...))

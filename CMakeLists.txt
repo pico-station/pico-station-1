@@ -37,11 +37,10 @@ add_subdirectory(libs/pico_fatfs)
 
 add_executable(
         ${PROJECT}
-        buttons.h
-        engine.h
-        engine_internal.h
-        engine_types.h
-        api.h
+        main.c
+        buttons/buttons.c
+        sd_card/sd.c
+        engine/engine.c
 )
 
 target_link_libraries(

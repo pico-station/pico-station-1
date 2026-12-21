@@ -32,7 +32,7 @@ int main(void) {
     while (true) {
         buttons_update();
 
-        if (card_inserted())
+        if (card_inserted() && game == nullptr)
         {
             game = load_game();
             game->init(get_engine());

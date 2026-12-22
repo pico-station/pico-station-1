@@ -11,8 +11,7 @@
 #define CARD_DETECT_PIN 6
 #define GAME_FILE "game.bin"
 #define GAME_MAX_SIZE (256u * 1024u) // Half the ram of the pi pico 2W
-#define FRAME_US 16000
-#define DEBOUNCE_MS 50000
+#define DEBOUNCE_US 50000
 
 static bool stable = false;
 static bool last_raw = false;
@@ -49,7 +48,7 @@ bool card_inserted() {
 		last_raw = raw;
 		since = get_absolute_time();
 	}
-	else if (raw != stable && absolute_time_diff_us(since, get_absolute_time()) > 50000) { stable = raw; }
+	else if (raw != stable && absolute_time_diff_us(since, get_absolute_time()) > DEBOUNCE_US) { stable = raw; }
 
 	return stable;
 }

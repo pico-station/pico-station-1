@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.21)
 
 set(PROJECT "PicoStation1")
 
-# FIXME: This week YOU MUST MODIFY this file by appending some lines at the end.
-
 if (PICO_SDK_PATH)
     message("PICO_SDK_PATH already set to ${PICO_SDK_PATH}")
 elseif (DEFINED ENV{PICO_SDK_PATH})

@@ -44,7 +44,11 @@ target_compile_features(${PROJECT} PRIVATE cxx_std_23 c_std_17)
 
 if (BUILD_PC)
     find_package(SDL3 REQUIRED)
-    target_sources(${PROJECT} PRIVATE)
+    target_sources(
+            ${PROJECT}
+            PRIVATE
+            keys/keys.c
+    )
     target_link_libraries(${PROJECT} SDL3::SDL3)
     target_compile_definitions(${PROJECT} PRIVATE BUILD_PC)
 else()

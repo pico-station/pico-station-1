@@ -37,7 +37,6 @@ add_executable(
         ${PROJECT}
         main.c
         engine/engine.c
-        pc/loader/loader.c
 )
 
 target_compile_options(${PROJECT} PRIVATE -Wall -Wno-format -Wno-unused-function -Wno-maybe-uninitialized)
@@ -49,6 +48,7 @@ if (BUILD_PC)
         ${PROJECT}
         PRIVATE
         pc/keys/keys.c
+        pc/loader/loader.c
     )
     target_link_libraries(${PROJECT} SDL3::SDL3)
     target_compile_definitions(${PROJECT} PRIVATE BUILD_PC)

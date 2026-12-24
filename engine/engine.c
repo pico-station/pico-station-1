@@ -3,6 +3,18 @@
 #include <stdarg.h>
 #include <stdio.h>
 
+#ifdef BUILD_PC
+    #include <sys/time.h>
+    #include <SDL3/SDL.h>
+
+    static uint32_t get_rand_32() {
+        return SDL_rand_bits();
+    }
+#else
+    #include "pico/time.h"
+    #include "pico/rand.h"
+#endif
+
 #include "../pico/buttons/buttons.h"
 
 static const api_t engine = {
@@ -14,7 +26,14 @@ static const api_t engine = {
     #undef ENGINE
 };
 
-static bool init_engine() {
+// Temporary until we have a functioning engine that manages the game
+const api_t* get_engine()
+{
+    return &engine;
+}
+
+
+bool init_engine() {
     button_register(BUTTON_RED);
     button_register(BUTTON_BLUE);
     button_register(BUTTON_YELLOW);
@@ -24,10 +43,10 @@ static bool init_engine() {
 }
 
 static bool validate_button_event(button_event_t event) {
-    switch(button) {
+    switch(event) {
         case BUTTON_RELEASED:
         case BUTTON_PRESSED:
-        case BUTTON_HOLD_DOWN:
+        case BUTTON_HELD:
             return true;
         default:
             return false;
@@ -46,13 +65,13 @@ static bool validate_button(button_t button) {
     }
 }
 
-bool register_button_callback(button_events_t event, button_t button, button_function_t function) {
+bool register_button_callback(const button_event_t event, const button_t button, const button_function_t function) {
     if(!validate_button(button))
         return false;
     if(!validate_button_event(event)) 
         return false;
     
-    callback_events requested_button_event = BUTTON_EVENT_COUNT;
+    callback_events requested_button_event;
 
     switch(event) {
         case BUTTON_RELEASED:
@@ -61,7 +80,7 @@ bool register_button_callback(button_events_t event, button_t button, button_fun
         case BUTTON_PRESSED:
             requested_button_event = ON_DOWN;
             break;
-        case BUTTON_HOLD_DOWN:
+        case BUTTON_HELD:
             requested_button_event = ON_HOLD;
             break;
         default:
@@ -76,9 +95,9 @@ bool register_button_callback(button_events_t event, button_t button, button_fun
     return true;
 }
 
-bool set_button_hold_callback_threshold(button_t button, uint time_ms) {
+bool set_button_hold_callback_threshold(button_t button, uint32_t time_ms) {
     if(validate_button(button)) {
-        button_set_hold_threshold(button, time);
+        button_set_hold_threshold(button, time_ms);
     } else {
         return false;
     }
@@ -87,17 +106,25 @@ bool set_button_hold_callback_threshold(button_t button, uint time_ms) {
 }
 
 uint32_t get_time_milliseconds() {
-    return to_ms_since_boot(get_absolute_time());
+    #ifdef BUILD_PC
+        struct timeval time;
+        gettimeofday(&time, NULL);
+        const int64_t s1 = time.tv_sec * 1000;
+        const int64_t s2 = time.tv_usec / 1000;
+        return s1 + s2;
+    #else
+        return to_ms_since_boot(get_absolute_time());
+    #endif
 }
 
-uint32_t get_random_number_32(uint32_t maximum) {
-    uint32_t range = maximum + 1;
+uint32_t get_random_number_32(const uint32_t maximum) {
+    const uint32_t range = maximum + 1;
 
     if (range == 0) {
         return get_rand_32();
     }
 
-    uint32_t threshold = -range % range;
+    const uint32_t threshold = -range % range;
     uint32_t random;
     do {
         random = get_rand_32();

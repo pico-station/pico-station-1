@@ -1,7 +1,11 @@
 #pragma once
 #include "../../libs/engine/engine_types.h"
 
-typedef void (*button_function_t)(void);
+#ifndef BUILD_PC
+    #include <pico/types.h>
+#else
+    #include <stdint.h>
+#endif
 
 typedef enum {
     ON_UP,

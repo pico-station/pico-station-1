@@ -37,6 +37,7 @@ add_executable(
         ${PROJECT}
         main.c
         engine/engine.c
+        pc/loader/loader.c
 )
 
 target_compile_options(${PROJECT} PRIVATE -Wall -Wno-format -Wno-unused-function -Wno-maybe-uninitialized)
@@ -45,9 +46,9 @@ target_compile_features(${PROJECT} PRIVATE cxx_std_23 c_std_17)
 if (BUILD_PC)
     find_package(SDL3 REQUIRED)
     target_sources(
-            ${PROJECT}
-            PRIVATE
-            keys/keys.c
+        ${PROJECT}
+        PRIVATE
+        pc/keys/keys.c
     )
     target_link_libraries(${PROJECT} SDL3::SDL3)
     target_compile_definitions(${PROJECT} PRIVATE BUILD_PC)
@@ -58,8 +59,8 @@ else()
     target_sources(
         ${PROJECT}
         PRIVATE
-        buttons/buttons.c
-        sd_card/sd.c
+        pico/buttons/buttons.c
+        pico/sd_card/sd.c
         engine/engine.c
     )
 

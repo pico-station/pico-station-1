@@ -3,12 +3,12 @@
 #include "libs/engine/engine_types.h"
 
 #ifndef BUILD_PC
-    #include "buttons/buttons.h"
+    #include "pico/buttons/buttons.h"
     #include "pico/stdlib.h"
-    #include "hardware/sync.h"
-    #include "sd_card/sd.h"
+    #include "pico/sd_card/sd.h"
 #else
-    #include "keys/keys.h"
+    #include "pc/keys/keys.h"
+    #include "pc/loader/loader.h"
     #include <SDL3/SDL.h>
 
     static void sleep_ms(const int milliseconds) {
@@ -59,25 +59,20 @@ int main(void) {
     button_set_callback(BUTTON_GREEN, ON_UP, on_up);
     button_set_callback(BUTTON_GREEN, ON_DOWN, on_down);
 
-    #ifndef BUILD_PC
-        const game_header_t* game = nullptr;
-    #endif
-
+    const game_header_t* game = nullptr;
     while (true) {
         #ifdef BUILD_PC
-                poll_events();
+            poll_events();
         #endif
         buttons_update();
 
-        #ifndef BUILD_PC
-            if (card_inserted() && game == nullptr)
-            {
-                game = load_game();
-                game->init(get_engine());
-            }
+        if (card_inserted() && game == nullptr)
+        {
+            game = load_game();
+            game->init(get_engine());
+        }
 
-            if (game != nullptr) game->update();
-        #endif
+        if (game != nullptr) game->update();
         sleep_ms(10);
     }
 }

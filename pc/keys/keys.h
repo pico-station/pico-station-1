@@ -1,5 +1,6 @@
 #pragma once
-#include "../libs/engine/engine_types.h"
+#include <stdint.h>
+#include "../../libs/engine/engine_types.h"
 
 typedef void (*button_function_t)(void);
 

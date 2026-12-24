@@ -1,4 +1,5 @@
-#include <pico/types.h>
+#pragma once
+#include "../../libs/engine/engine_types.h"
 
 typedef void (*button_function_t)(void);
 
@@ -29,28 +30,28 @@ void buttons_update(void);
 
 /**
  * \brief Registers a GPIO pin as a button (input, pull-up, wired to GND).
- * \param gpio_pin GPIO pin. Panics if invalid or already registered.
+ * \param button GPIO pin. Panics if invalid or already registered.
  */
-void button_register(uint gpio_pin);
+void button_register(button_t button);
 
 /**
  * \brief Sets the callback for one event of a button. NULL removes it.
- * \param gpio_pin Registered pin. Panics if not registered.
+ * \param button Registered pin. Panics if not registered.
  * \param event ON_DOWN, ON_UP or ON_HOLD. Panics if invalid.
  * \param func Function to call, or NULL.
  */
-void button_set_callback(uint gpio_pin, callback_events event, button_function_t func);
+void button_set_callback(button_t button, callback_events event, button_function_t func);
 
 /**
  * \brief Sets how long a button must be held before ON_HOLD fires (default 1000 ms).
- * \param gpio_pin Registered pin. Panics if not registered.
+ * \param button Registered pin. Panics if not registered.
  * \param threshold_ms Hold time in milliseconds.
  */
-void button_set_hold_threshold(uint gpio_pin, uint threshold_ms);
+void button_set_hold_threshold(button_t button, uint32_t threshold_ms);
 
 /**
  * \brief Sets how long the pin must be stable before a change counts (default 50 ms).
- * \param gpio_pin Registered pin. Panics if not registered.
+ * \param button Registered pin. Panics if not registered.
  * \param delay Debounce time in milliseconds.
  */
-void button_set_debounce_ms(uint gpio_pin, uint delay);
+void button_set_debounce_ms(button_t button, uint32_t delay);

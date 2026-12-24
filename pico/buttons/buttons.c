@@ -27,9 +27,9 @@ static void panic_if_event_invalid(const callback_events event) {
     if(event >= BUTTON_EVENT_COUNT || (int) event < 0) panic("bad event %u", event);
 }
 
-static void panic_if_pin_invalid(uint gpio_pin) {
-    if(gpio_pin >= NUM_MAX_GPIOS) panic("bad pin %u", gpio_pin);
-    if(!buttons[gpio_pin].is_initialised) panic("pin not registered %u", gpio_pin);
+static void panic_if_pin_invalid(uint button) {
+    if(button >= NUM_MAX_GPIOS) panic("bad pin %u", button);
+    if(!buttons[button].is_initialised) panic("pin not registered %u", button);
 }
 
 static uint32_t create_mask(void) {
@@ -84,46 +84,46 @@ void buttons_update(void) {
     }
 }
 
-void button_set_debounce_ms(const uint gpio_pin, const uint delay) {
-    panic_if_pin_invalid(gpio_pin);
-    buttons[gpio_pin].debounce_delay_ms = delay;
+void button_set_debounce_ms(const button_t button, const uint32_t delay) {
+    panic_if_pin_invalid(button);
+    buttons[button].debounce_delay_ms = delay;
 }
 
-void button_set_callback(const uint gpio_pin, const callback_events event, const button_function_t func) {
-    panic_if_pin_invalid(gpio_pin);
+void button_set_callback(const button_t button, const callback_events event, const button_function_t func) {
+    panic_if_pin_invalid(button);
     panic_if_event_invalid(event);
-    buttons[gpio_pin].functions[event] = func;
+    buttons[button].functions[event] = func;
 }
 
-void button_set_hold_threshold(const uint gpio_pin, const uint threshold_ms) {
-    panic_if_pin_invalid(gpio_pin);
-    buttons[gpio_pin].hold_threshold_ms = threshold_ms;
+void button_set_hold_threshold(const button_t button, const uint32_t threshold_ms) {
+    panic_if_pin_invalid(button);
+    buttons[button].hold_threshold_ms = threshold_ms;
 }
 
-void button_register(const uint gpio_pin) {
-    if(gpio_pin >= NUM_MAX_GPIOS) panic("bad pin %u", gpio_pin);
-    if(buttons[gpio_pin].is_initialised) panic("pin already registered %u", gpio_pin);
+void button_register(const button_t button) {
+    if(button >= NUM_MAX_GPIOS) panic("bad pin %u", button);
+    if(buttons[button].is_initialised) panic("pin already registered %u", button);
 
-    gpio_init(gpio_pin);
-    gpio_set_dir(gpio_pin, GPIO_IN);
-    gpio_pull_up(gpio_pin);
+    gpio_init(button);
+    gpio_set_dir(button, GPIO_IN);
+    gpio_pull_up(button);
 
     const uint32_t mask = create_mask(); // This created a bitmask and holy shit that's a cool way of doing that
     const uint32_t interrupt_status = save_and_disable_interrupts();
     if(mask != 0) gpio_remove_raw_irq_handler_masked(mask, buttons_handle);
 
-    gpio_add_raw_irq_handler_masked(mask | (1u << gpio_pin), buttons_handle);
+    gpio_add_raw_irq_handler_masked(mask | (1u << button), buttons_handle);
     restore_interrupts_from_disabled(interrupt_status);
     
-    buttons[gpio_pin] = (struct button_instance_t){
+    buttons[button] = (struct button_instance_t){
         .last_edge_ms = to_ms_since_boot(get_absolute_time()),
         .held_since = 0,
         .hold_threshold_ms = 1000,
         .debounce_delay_ms = 50,
-        .last_state = !gpio_get(gpio_pin),
+        .last_state = !gpio_get(button),
         .is_initialised = true
     };
     
     irq_set_enabled(IO_IRQ_BANK0, true);
-    gpio_set_irq_enabled(gpio_pin, GPIO_IRQ_EDGE_FALL | GPIO_IRQ_EDGE_RISE, true);
+    gpio_set_irq_enabled(button, GPIO_IRQ_EDGE_FALL | GPIO_IRQ_EDGE_RISE, true);
 }

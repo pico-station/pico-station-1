@@ -1,0 +1,58 @@
+name: release
+on:
+  push:
+    branches: [main]
+
+jobs:
+  pico:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: recursive }
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - run: git clone --depth 1 --branch 2.3.0 --recurse-submodules --shallow-submodules https://github.com/raspberrypi/pico-sdk "$RUNNER_TEMP/pico-sdk"
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_STANDARD=23 -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk"
+      - run: cmake --build build -j4
+      - run: cp build/PicoStation1.uf2 picostation1_pico.uf2
+      - uses: actions/upload-artifact@v7
+        with: { name: pico, path: picostation1_pico.uf2 }
+
+  pc:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, file: PicoStation1, out: picostation1_linux, flags: "" }
+          - { os: windows-latest, file: PicoStation1.exe, out: picostation1_windows.exe, flags: "-static" }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: recursive }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build pkg-config libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev libwayland-dev libxkbcommon-dev wayland-protocols libegl1-mesa-dev libgl1-mesa-dev libdecor-0-dev
+      - name: Build static SDL3
+        run: |
+          git clone --depth 1 --branch release-3.4.20 https://github.com/libsdl-org/SDL sdl-src
+          cmake -S sdl-src -B sdl-build -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=OFF -DSDL_STATIC=ON
+          cmake --build sdl-build
+          cmake --install sdl-build --prefix sdl
+      - name: Build console
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_STANDARD=23 -DBUILD_PC=ON -DCMAKE_PREFIX_PATH="${GITHUB_WORKSPACE//\\//}/sdl" -DCMAKE_EXE_LINKER_FLAGS="${{ matrix.flags }}"
+          cmake --build build
+          cp build/${{ matrix.file }} ${{ matrix.out }}
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.out }}", path: "${{ matrix.out }}" }
+
+  release:
+    needs: [pico, pc]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: dist, merge-multiple: true }
+      - run: gh release create "build-$GITHUB_RUN_NUMBER" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

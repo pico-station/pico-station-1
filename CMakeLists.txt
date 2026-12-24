@@ -1,9 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-# TODO: Set your project name here:
-set(PROJECT "project")
-
-# FIXME: This week YOU MUST MODIFY this file by appending some lines at the end.
+set(PROJECT "PicoStation1")
 
 if (PICO_SDK_PATH)
     message("PICO_SDK_PATH already set to ${PICO_SDK_PATH}")
@@ -25,7 +22,7 @@ else()
 endif()
 
 set(PICO_BOARD pico2_w CACHE STRING "Board type")
-set(ENABLE_WIFI off)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
 set(PICO_SDK_FETCH_FROM_GIT off)
 include(pico_sdk_import.cmake)
@@ -34,10 +31,25 @@ project(${PROJECT})
 
 pico_sdk_init()
 
-file(GLOB SOURCES "*.cpp" "*.c")
-add_executable(${PROJECT} ${SOURCES})
+add_subdirectory(libs/pico_fatfs)
 
-target_link_libraries(${PROJECT} pico_stdlib hardware_pwm hardware_adc pico_rand)
+add_executable(
+        ${PROJECT}
+        main.c
+        buttons/buttons.c
+        sd_card/sd.c
+        engine/engine.c
+)
+
+target_link_libraries(
+        ${PROJECT}
+        pico_stdlib
+        hardware_pwm
+        hardware_adc
+        pico_rand
+        pico_fatfs
+)
+
 target_compile_options(${PROJECT} PRIVATE -Wall -Wno-format -Wno-unused-function -Wno-maybe-uninitialized)
 target_compile_features(${PROJECT} PRIVATE cxx_std_23 c_std_17)
 
@@ -46,7 +58,7 @@ pico_add_extra_outputs(${PROJECT})
 pico_enable_stdio_usb(${PROJECT} 1)
 pico_enable_stdio_uart(${PROJECT} 0)
 
-if (${ENABLE_WIFI} AND PICO_CYW43_SUPPORTED)
+if (PICO_CYW43_SUPPORTED)
     add_compile_definitions(WIFI)
     target_link_libraries(${PROJECT} pico_cyw43_arch_none)
 endif ()

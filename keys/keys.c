@@ -2,7 +2,13 @@
 #include <SDL3/SDL.h>
 #include "keys.h"
 
-#define panic(...) do { SDL_Log(__VA_ARGS__); abort(); } while (0)
+static void panic(const char *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    SDL_LogMessageV(SDL_LOG_CATEGORY_APPLICATION, SDL_LOG_PRIORITY_CRITICAL, fmt, args);
+    va_end(args);
+    abort();
+}
 
 static struct button_instance_t buttons[SDL_SCANCODE_COUNT];
 
@@ -37,7 +43,7 @@ static void panic_if_key_invalid(const unsigned key) {
 }
 
 void buttons_update(void) {
-    const bool *keys = SDL_GetKeyboardState(NULL);
+    const bool *keys = SDL_GetKeyboardState(nullptr);
     const uint32_t now = (uint32_t) SDL_GetTicks();
 
     for(size_t key = 0; key < SDL_SCANCODE_COUNT; key++) {
@@ -91,7 +97,7 @@ void button_register(const button_t button) {
     buttons[key] = (struct button_instance_t){
         .held_since = 0,
         .hold_threshold_ms = 1000,
-        .last_state = SDL_GetKeyboardState(NULL)[key],
+        .last_state = SDL_GetKeyboardState(nullptr)[key],
         .is_initialised = true
     };
 }

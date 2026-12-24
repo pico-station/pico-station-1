@@ -1,4 +1,4 @@
-#include "engine.h"
+#include "../libs/engine/engine.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -7,7 +7,7 @@ static const api_t engine = {
     #define ENGINE(return_type, name, args) \
             .name = name,
 
-    #include "engine.def"
+    #include "../libs/engine/engine.def"
 
     #undef ENGINE
 };

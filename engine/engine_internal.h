@@ -4,9 +4,7 @@
  * ============================================================================= */
 #ifndef ENGINE_INTERNAL_H
 #define ENGINE_INTERNAL_H
-
-#include "engine.h"
-#include "hal.h"
+#include <cstdint>
 
 /* ---- graphics.c ---- */
 

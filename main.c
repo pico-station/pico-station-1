@@ -4,7 +4,7 @@
 #include "hardware/sync.h"
 #include "sd_card/sd.h"
 
-#define BTN_PIN 15
+#define BTN_PIN 10
 
 void on_hold(void) {
     printf("You are holding the button!\n");

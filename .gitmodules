@@ -1,3 +1,6 @@
 [submodule "libs/pico_fatfs"]
 	path = libs/pico_fatfs
 	url = https://github.com/elehobica/pico_fatfs.git
+[submodule "libs/engine"]
+	path = libs/engine
+	url = https://github.com/pico-station/engine.git

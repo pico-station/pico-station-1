@@ -9,6 +9,7 @@
 #ifdef BUILD_PC
     #include <sys/time.h>
     #include <SDL3/SDL.h>
+    #include "../pc/keys/keys.h"
 
     static uint32_t get_rand_32() {
         return SDL_rand_bits();
@@ -196,13 +197,4 @@ void engine_log(const char* format, ...)
 
     va_end(args);
 }
-
-// TODO: Implement
-bool register_joystick_callback(joystick_direction_event_t event, joystick_direction_t direction, joystick_function_t function) {}
-bool set_joystick_hold_callback_threshold(joystick_direction_t direction, uint32_t time_ms) {}
-bool can_connect_to_server(const char* ipv4_address) {}
-bool connect_to_server(const char* ipv4_address) {}
-bool check_game_server(const char* game_id, const char* game_version) {}
-bool send_packet(const net_packet_t* packet) {}
-void register_packet_callback(packet_function_t function) {}
 

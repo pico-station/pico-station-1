@@ -39,7 +39,7 @@ bool init_engine() {
     button_register(BUTTON_Y);
     button_register(BUTTON_A);
 
-    joystick_register(JOYSTICK_PIN_UP, JOYSTICK_PIN_DOWN, JOYSTICK_PIN_RIGHT, JOYSTICK_PIN_LEFT);
+    joystick_register(BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT, BUTTON_RIGHT);
 
     return true;
 }

@@ -29,11 +29,11 @@ static void call_center(joystick_direction_event_t event) {
 
 static bool are_pins_centered() {
     #ifdef BUILD_PC
-        return true; // the PC version has no keys for the joystick yet
+        return joystick_centered();
     #else
         // The pins are pulled up, so a pin is high when its direction is not active
-        return gpio_get(JOYSTICK_PIN_UP) && gpio_get(JOYSTICK_PIN_DOWN)
-            && gpio_get(JOYSTICK_PIN_RIGHT) && gpio_get(JOYSTICK_PIN_LEFT);
+        return gpio_get(BUTTON_UP) && gpio_get(BUTTON_DOWN)
+            && gpio_get(BUTTON_LEFT) && gpio_get(BUTTON_RIGHT);
     #endif
 }
 
@@ -64,11 +64,11 @@ void joystick_update() {
     }
 }
 
-void joystick_register(uint8_t up_pin, uint8_t down_pin, uint8_t right_pin, uint8_t left_pin) {
+void joystick_register(uint8_t up_pin, uint8_t down_pin, uint8_t left_pin, uint8_t right_pin) {
     button_register(up_pin);
     button_register(down_pin);
-    button_register(right_pin);
     button_register(left_pin);
+    button_register(right_pin);
 }
 
 static bool validate_joystick_event(joystick_direction_event_t event) {
@@ -96,16 +96,16 @@ static bool validate_joystick_direction(joystick_direction_t direction) {
 }
 
 // Only for the 4 real directions, the center has no pin
-static joystick_pins_t get_joystick_pin_from_direction(joystick_direction_t direction) {
+static button_t get_joystick_pin_from_direction(joystick_direction_t direction) {
         switch(direction) {
         case JOYSTICK_UP:
-            return JOYSTICK_PIN_UP;
+            return BUTTON_UP;
         case JOYSTICK_RIGHT:
-            return JOYSTICK_PIN_RIGHT;
+            return BUTTON_RIGHT;
         case JOYSTICK_DOWN:
-            return JOYSTICK_PIN_DOWN;
+            return BUTTON_DOWN;
         case JOYSTICK_LEFT:
-            return JOYSTICK_PIN_LEFT;
+            return BUTTON_LEFT;
         default:
             return 0;
     }

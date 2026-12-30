@@ -56,3 +56,5 @@ void button_set_hold_threshold(button_t button, uint32_t threshold_ms);
  * \param delay Debounce time in milliseconds.
  */
 void button_set_debounce_ms(button_t button, uint32_t delay);
+
+bool joystick_centered();

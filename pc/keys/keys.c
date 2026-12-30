@@ -11,14 +11,33 @@ static void panic(const char *fmt, ...) {
 }
 
 static struct button_instance_t buttons[SDL_SCANCODE_COUNT];
+static const button_t* joystick_direction = nullptr;
 
 static SDL_Scancode to_scancode(const button_t button) {
     switch (button) {
-    case BUTTON_A:  return SDL_SCANCODE_K;
-    case BUTTON_B:    return SDL_SCANCODE_L;
-    case BUTTON_X:   return SDL_SCANCODE_J;
-    case BUTTON_Y: return SDL_SCANCODE_I;
-    default:            return SDL_SCANCODE_UNKNOWN;
+        case BUTTON_A:      return SDL_SCANCODE_K;
+        case BUTTON_B:      return SDL_SCANCODE_L;
+        case BUTTON_X:      return SDL_SCANCODE_J;
+        case BUTTON_Y:      return SDL_SCANCODE_I;
+        case BUTTON_DOWN:   return SDL_SCANCODE_S;
+        case BUTTON_RIGHT:  return SDL_SCANCODE_D;
+        case BUTTON_LEFT:   return SDL_SCANCODE_A;
+        case BUTTON_UP:     return SDL_SCANCODE_W;
+        default:            return SDL_SCANCODE_UNKNOWN;
+    }
+}
+
+static const button_t* from_scancode(const SDL_Scancode code) {
+    switch (code) {
+        case SDL_SCANCODE_K:    return &(button_t){ BUTTON_A };
+        case SDL_SCANCODE_L:    return &(button_t){ BUTTON_B };
+        case SDL_SCANCODE_J:    return &(button_t){ BUTTON_X };
+        case SDL_SCANCODE_I:    return &(button_t){ BUTTON_Y };
+        case SDL_SCANCODE_S:    return &(button_t){ BUTTON_DOWN };
+        case SDL_SCANCODE_D:    return &(button_t){ BUTTON_RIGHT };
+        case SDL_SCANCODE_A:    return &(button_t){ BUTTON_LEFT };
+        case SDL_SCANCODE_W:    return &(button_t){ BUTTON_UP };
+        default:                return nullptr;
     }
 }
 
@@ -47,6 +66,7 @@ void buttons_update(void) {
     const uint32_t now = (uint32_t) SDL_GetTicks();
 
     for(size_t key = 0; key < SDL_SCANCODE_COUNT; key++) {
+        const button_t* button_enum = from_scancode(key);
         struct button_instance_t *button = &buttons[key];
         if(!button->is_initialised) continue;
 
@@ -65,6 +85,13 @@ void buttons_update(void) {
         } else {
             call_callback(ON_UP, button);
             button->held_since = 0;
+        }
+
+        if (button_enum != nullptr) {
+            if (*button_enum == BUTTON_UP || *button_enum == BUTTON_DOWN || *button_enum == BUTTON_LEFT || *button_enum == BUTTON_RIGHT) {
+                if (is_down) joystick_direction = button_enum;
+                else joystick_direction = nullptr;
+            }
         }
     }
 }
@@ -87,6 +114,10 @@ void button_set_hold_threshold(const button_t button, const uint32_t threshold_m
     const SDL_Scancode key = to_scancode(button);
     panic_if_key_invalid(key);
     buttons[key].hold_threshold_ms = threshold_ms;
+}
+
+bool joystick_centered() {
+    return joystick_direction == nullptr;
 }
 
 void button_register(const button_t button) {

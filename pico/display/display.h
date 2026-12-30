@@ -33,6 +33,8 @@ void display_init(const struct display_config *cfg);
 uint16_t display_width(void);
 uint16_t display_height(void);
 
+uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b);
+
 void display_fill(uint16_t color);
 void display_fill_rect(uint16_t x_start, uint16_t y_start, uint16_t x_end, uint16_t y_end, uint16_t color);
 

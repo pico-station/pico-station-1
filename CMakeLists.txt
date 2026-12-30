@@ -37,10 +37,11 @@ add_executable(
         ${PROJECT}
         main.c
         engine/engine.c
+        engine/joystick.c
 )
 
 target_compile_options(${PROJECT} PRIVATE -Wall -Wno-format -Wno-unused-function -Wno-maybe-uninitialized)
-target_compile_features(${PROJECT} PRIVATE cxx_std_23 c_std_17)
+target_compile_features(${PROJECT} PRIVATE cxx_std_23 c_std_23)
 
 if (BUILD_PC)
     find_package(SDL3 REQUIRED)

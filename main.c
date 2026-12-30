@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "libs/engine/engine_types.h"
+#include "libs/engine/engine.h"
 
 #ifndef BUILD_PC
     #include "pico/buttons/buttons.h"
@@ -23,18 +23,6 @@
     }
 #endif
 
-void on_hold(void) {
-    printf("You are holding the button!\n");
-}
-
-void on_up(void) {
-    printf("The button went up!\n");
-}
-
-void on_down(void) {
-    printf("The button went down!\n");
-}
-
 int main(void) {
     printf("Hello World!\n");
     #ifndef BUILD_PC
@@ -53,26 +41,16 @@ int main(void) {
         SDL_RenderPresent(renderer);
     #endif
 
-    button_register(BUTTON_A);
-    button_set_hold_threshold(BUTTON_A, 1000);
-    button_set_callback(BUTTON_A, ON_HOLD, on_hold);
-    button_set_callback(BUTTON_A, ON_UP, on_up);
-    button_set_callback(BUTTON_A, ON_DOWN, on_down);
-
-    const game_header_t* game = nullptr;
+    init_engine();
+    
     while (true) {
         #ifdef BUILD_PC
             poll_events();
         #endif
         buttons_update();
 
-        if (card_inserted() && game == nullptr)
-        {
-            game = load_game();
-            game->init(get_engine());
-        }
+        engine_loop();
 
-        if (game != nullptr) game->update();
         sleep_ms(10);
     }
 }

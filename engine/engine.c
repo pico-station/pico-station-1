@@ -1,4 +1,7 @@
 #include "../libs/engine/engine.h"
+#include "joystick.h"
+
+#include "../pico/sd_card/sd.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -6,16 +9,18 @@
 #ifdef BUILD_PC
     #include <sys/time.h>
     #include <SDL3/SDL.h>
+    #include "../pc/keys/keys.h"
 
     static uint32_t get_rand_32() {
         return SDL_rand_bits();
     }
 #else
+    #include "hardware/watchdog.h"
+    #include "pico/stdlib.h"
     #include "pico/time.h"
     #include "pico/rand.h"
+    #include "../pico/buttons/buttons.h"
 #endif
-
-#include "../pico/buttons/buttons.h"
 
 static const api_t engine = {
     #define ENGINE(return_type, name, args) \
@@ -26,20 +31,50 @@ static const api_t engine = {
     #undef ENGINE
 };
 
-// Temporary until we have a functioning engine that manages the game
-const api_t* get_engine()
-{
-    return &engine;
-}
-
-
 bool init_engine() {
-    button_register(BUTTON_A);
+    initialize_reader();
+    
     button_register(BUTTON_B);
     button_register(BUTTON_X);
     button_register(BUTTON_Y);
+    button_register(BUTTON_A);
+
+    joystick_register(JOYSTICK_PIN_UP, JOYSTICK_PIN_DOWN, JOYSTICK_PIN_RIGHT, JOYSTICK_PIN_LEFT);
 
     return true;
+}
+
+const game_header_t* game = nullptr;
+
+static void end_game() {
+    game = nullptr;
+
+    #ifndef BUILD_PC
+        // The buttons still hold callbacks that point into the game, restarting clears them all
+        stdio_flush();
+        watchdog_reboot(0, 0, 0);
+        while (true) tight_loop_contents(); // This while true loop makes sure that nothing can make the reboot wait
+    #endif
+}
+
+void engine_loop() {
+    if (card_inserted() && game == nullptr)
+    {
+        game = load_game();
+        if (game != nullptr) {
+            joystick_restart_center_hold();
+            game->init(&engine);
+        }
+    } else if (!card_inserted() && game != nullptr) {
+        // end the game and leave the game if multiplayer
+        printf("ended the game!\n");
+        end_game();
+    }
+
+    if (game != nullptr) {
+        joystick_update();
+        game->update();
+    }
 }
 
 static bool validate_button_event(button_event_t event) {
@@ -55,10 +90,10 @@ static bool validate_button_event(button_event_t event) {
 
 static bool validate_button(button_t button) {
     switch(button) {
-        case BUTTON_A:
-        case BUTTON_B:
-        case BUTTON_X:
         case BUTTON_Y:
+        case BUTTON_X:
+        case BUTTON_B:
+        case BUTTON_A:
             return true;
         default:
             return false;
@@ -117,6 +152,26 @@ uint32_t get_time_milliseconds() {
     #endif
 }
 
+bool can_connect_to_server(const char* ipv4_address) {
+    return true;
+}
+
+bool connect_to_server(const char* ipv4_address) {
+    return true;
+}
+
+bool check_game_server(const char* game_id, const char* game_version) {
+    return true;
+}
+
+bool send_packet(const net_packet_t* packet) {
+    return true;
+}
+
+void register_packet_callback(packet_function_t function) {
+    return;
+}
+
 uint32_t get_random_number_32(const uint32_t maximum) {
     const uint32_t range = maximum + 1;
 
@@ -142,13 +197,4 @@ void engine_log(const char* format, ...)
 
     va_end(args);
 }
-
-// TODO: Implement
-bool register_joystick_callback(joystick_direction_event_t event, joystick_direction_t direction, joystick_function_t function) {}
-bool set_joystick_hold_callback_threshold(joystick_direction_t direction, uint32_t time_ms) {}
-bool can_connect_to_server(const char* ipv4_address) {}
-bool connect_to_server(const char* ipv4_address) {}
-bool check_game_server(const char* game_id, const char* game_version) {}
-bool send_packet(const net_packet_t* packet) {}
-void register_packet_callback(packet_function_t function) {}
 

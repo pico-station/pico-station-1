@@ -14,10 +14,10 @@ static struct button_instance_t buttons[SDL_SCANCODE_COUNT];
 
 static SDL_Scancode to_scancode(const button_t button) {
     switch (button) {
-    case BUTTON_GREEN:  return SDL_SCANCODE_K;
-    case BUTTON_RED:    return SDL_SCANCODE_L;
-    case BUTTON_YELLOW: return SDL_SCANCODE_J;
-    case BUTTON_BLUE:   return SDL_SCANCODE_I;
+    case BUTTON_A:  return SDL_SCANCODE_K;
+    case BUTTON_B:    return SDL_SCANCODE_L;
+    case BUTTON_X:   return SDL_SCANCODE_J;
+    case BUTTON_Y: return SDL_SCANCODE_I;
     default:            return SDL_SCANCODE_UNKNOWN;
     }
 }

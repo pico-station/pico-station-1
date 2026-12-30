@@ -72,6 +72,7 @@ else()
             hardware_adc
             pico_rand
             pico_fatfs
+            hardware_spi
     )
 
     pico_add_extra_outputs(${PROJECT})

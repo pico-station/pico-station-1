@@ -82,7 +82,7 @@ static bool is_out_of_bounds(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
 }
 
 static bool is_valid_rotation(display_rotation rotation) {
-    return rotation <= DISPLAY_ROTATION_COUNT;
+    return rotation < DISPLAY_ROTATION_COUNT;
 }
 
 void display_fill_rect(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_t color) {

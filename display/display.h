@@ -1,6 +1,9 @@
 #pragma once
-#include <hardware/spi.h>
+
+#include <stdbool.h>
 #include <stdint.h>
+
+#include <hardware/spi.h>
 
 typedef enum {
     DISPLAY_ROTATION_0,     // portrait
@@ -27,8 +30,8 @@ struct display_config {
 
 void display_init(const struct display_config *cfg);
 
-int display_width(void);
-int display_height(void);
+uint16_t display_width(void);
+uint16_t display_height(void);
 
 void display_fill(uint16_t color);
 void display_fill_rect(uint16_t x_start, uint16_t y_start, uint16_t x_end, uint16_t y_end, uint16_t color);

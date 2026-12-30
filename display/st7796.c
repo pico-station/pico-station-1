@@ -3,7 +3,7 @@
 #include <hardware/gpio.h>
 #include <pico/time.h>
 
-static const uint8_t table[] = {
+static const uint8_t DISPLAY_ROTATION_TABLE[DISPLAY_ROTATION_COUNT] = {
     [DISPLAY_ROTATION_0] = ST7796_MADCTL_MX | ST7796_MADCTL_BGR,   // portrait
     [DISPLAY_ROTATION_90] = ST7796_MADCTL_MV | ST7796_MADCTL_BGR,  // landscape
     [DISPLAY_ROTATION_180] = ST7796_MADCTL_MY | ST7796_MADCTL_BGR, // portrait, upside down
@@ -14,7 +14,7 @@ static const uint8_t table[] = {
 static struct display_config display_config;
 static bool display_status = false;
 
-static bool is_portrait(void) { return (table[display_config.rotation] & ST7796_MADCTL_MV) == 0; }
+static bool is_portrait(void) { return (DISPLAY_ROTATION_TABLE[display_config.rotation] & ST7796_MADCTL_MV) == 0; }
 
 static void display_initialise_pins(void) {
     spi_init(display_config.spi_instance, display_config.spi_baudrate);
@@ -62,7 +62,7 @@ static void display_init_pixel_config(void) {
                                  // are more sensitive to it.
     lcd_cmd(ST7796_COLMOD, &pixel_format, 1);
 
-    uint8_t madctl = table[display_config.rotation];
+    uint8_t madctl = DISPLAY_ROTATION_TABLE[display_config.rotation];
     lcd_cmd(ST7796_MADCTL, &madctl, 1);
 }
 
@@ -75,10 +75,14 @@ static void lcd_set_window(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
 }
 
 static bool is_out_of_bounds(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
-    bool is_x_valid = x0 < display_width() && x1 < display_width() && x0 < x1;
-    bool is_y_valid = y0 < display_height() && y1 < display_height() && y0 < y1;
+    bool is_x_valid = x0 < display_width() && x1 < display_width() && x0 <= x1;
+    bool is_y_valid = y0 < display_height() && y1 < display_height() && y0 <= y1;
 
     return !(is_x_valid && is_y_valid);
+}
+
+static bool is_valid_rotation(display_rotation rotation) {
+    return rotation <= DISPLAY_ROTATION_COUNT;
 }
 
 void display_fill_rect(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_t color) {
@@ -131,14 +135,14 @@ uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
 
 bool display_get_power_status(void) { return display_status; }
 
-int display_width(void) {
+uint16_t display_width(void) {
     if (is_portrait())
         return ST7796_WIDTH;
 
     return ST7796_HEIGHT;
 }
 
-int display_height(void) {
+uint16_t display_height(void) {
     if (is_portrait())
         return ST7796_HEIGHT;
 
@@ -148,6 +152,9 @@ int display_height(void) {
 void display_init(const struct display_config *cfg) {
     if (cfg->dc_pin == -1)
         panic("dc_pin can't be -1 on the ST7796!");
+
+    if (!is_valid_rotation(display_config.rotation))
+        panic("invalid display rotation");
 
     display_config = *cfg;
     display_initialise_pins();

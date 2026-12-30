@@ -34,10 +34,10 @@ const api_t* get_engine()
 
 
 bool init_engine() {
-    button_register(BUTTON_RED);
-    button_register(BUTTON_BLUE);
-    button_register(BUTTON_YELLOW);
-    button_register(BUTTON_GREEN);
+    button_register(BUTTON_A);
+    button_register(BUTTON_B);
+    button_register(BUTTON_X);
+    button_register(BUTTON_Y);
 
     return true;
 }
@@ -55,10 +55,10 @@ static bool validate_button_event(button_event_t event) {
 
 static bool validate_button(button_t button) {
     switch(button) {
-        case BUTTON_RED:
-        case BUTTON_BLUE:
-        case BUTTON_YELLOW:
-        case BUTTON_GREEN:
+        case BUTTON_A:
+        case BUTTON_B:
+        case BUTTON_X:
+        case BUTTON_Y:
             return true;
         default:
             return false;
@@ -142,3 +142,13 @@ void engine_log(const char* format, ...)
 
     va_end(args);
 }
+
+// TODO: Implement
+bool register_joystick_callback(joystick_direction_event_t event, joystick_direction_t direction, joystick_function_t function) {}
+bool set_joystick_hold_callback_threshold(joystick_direction_t direction, uint32_t time_ms) {}
+bool can_connect_to_server(const char* ipv4_address) {}
+bool connect_to_server(const char* ipv4_address) {}
+bool check_game_server(const char* game_id, const char* game_version) {}
+bool send_packet(const net_packet_t* packet) {}
+void register_packet_callback(packet_function_t function) {}
+

@@ -53,11 +53,11 @@ int main(void) {
         SDL_RenderPresent(renderer);
     #endif
 
-    button_register(BUTTON_GREEN);
-    button_set_hold_threshold(BUTTON_GREEN, 1000);
-    button_set_callback(BUTTON_GREEN, ON_HOLD, on_hold);
-    button_set_callback(BUTTON_GREEN, ON_UP, on_up);
-    button_set_callback(BUTTON_GREEN, ON_DOWN, on_down);
+    button_register(BUTTON_A);
+    button_set_hold_threshold(BUTTON_A, 1000);
+    button_set_callback(BUTTON_A, ON_HOLD, on_hold);
+    button_set_callback(BUTTON_A, ON_UP, on_up);
+    button_set_callback(BUTTON_A, ON_DOWN, on_down);
 
     const game_header_t* game = nullptr;
     while (true) {

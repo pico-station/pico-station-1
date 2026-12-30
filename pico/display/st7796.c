@@ -153,10 +153,11 @@ void display_init(const struct display_config *cfg) {
     if (cfg->dc_pin == -1)
         panic("dc_pin can't be -1 on the ST7796!");
 
+    display_config = *cfg;
+
     if (!is_valid_rotation(display_config.rotation))
         panic("invalid display rotation");
 
-    display_config = *cfg;
     display_initialise_pins();
 
     hardware_reset();

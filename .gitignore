@@ -55,3 +55,6 @@ Mkfile.old
 
 # debug information files
 *.dwo
+
+# Build output
+/build/

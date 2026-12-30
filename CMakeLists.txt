@@ -63,6 +63,7 @@ else()
         pico/buttons/buttons.c
         pico/sd_card/sd.c
         engine/engine.c
+        pico/display/st7796.c
     )
 
     target_link_libraries(

@@ -1,5 +1,8 @@
 #pragma once
 
+#define ST7796_WIDTH 320
+#define ST7796_HEIGHT 480
+
 #define ST7796_MADCTL_MY 0x80  // mirror rows (flip vertically)
 #define ST7796_MADCTL_MX 0x40  // mirror columns (flip horizontally)
 #define ST7796_MADCTL_MV 0x20  // swap rows and columns (rotate 90)
@@ -18,12 +21,3 @@ typedef enum {
     ST7796_MADCTL = 0x36,  // memory access control: rotation + RGB/BGR order
     ST7796_COLMOD = 0x3A   // pixel format
 } st7796_commands;
-
-typedef enum {
-    DISPLAY_ROTATION_0 = ST7796_MADCTL_MX | ST7796_MADCTL_BGR,   // portrait
-    DISPLAY_ROTATION_90 = ST7796_MADCTL_MV | ST7796_MADCTL_BGR,  // landscape
-    DISPLAY_ROTATION_180 = ST7796_MADCTL_MY | ST7796_MADCTL_BGR, // portrait, upside down
-    DISPLAY_ROTATION_270 = ST7796_MADCTL_MY | ST7796_MADCTL_MX | ST7796_MADCTL_MV |
-        ST7796_MADCTL_BGR, // landscape, the other way
-    DISPLAY_ROTATION_COUNT
-} display_rotation;

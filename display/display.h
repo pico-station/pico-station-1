@@ -2,9 +2,19 @@
 #include <hardware/spi.h>
 #include <stdint.h>
 
+typedef enum {
+    DISPLAY_ROTATION_0,     // portrait
+    DISPLAY_ROTATION_90,    // landscape
+    DISPLAY_ROTATION_180,   // portrait, upside down
+    DISPLAY_ROTATION_270,   // landscape, the other way
+    DISPLAY_ROTATION_COUNT
+} display_rotation;
+
 struct display_config {
     uint32_t spi_baudrate;
     spi_inst_t *spi_instance;
+
+    display_rotation rotation;
 
     uint8_t sck_pin;
     uint8_t mosi_pin;
@@ -16,10 +26,12 @@ struct display_config {
 };
 
 void display_init(const struct display_config *cfg);
+
 int display_width(void);
 int display_height(void);
-void display_set_window(uint16_t x_start, uint16_t y_start, uint16_t x_end, uint16_t y_end);
-void display_write_pixels(void);
+
+void display_fill(uint16_t color);
+void display_fill_rect(uint16_t x_start, uint16_t y_start, uint16_t x_end, uint16_t y_end, uint16_t color);
 
 bool display_get_power_status(void);
 void display_set_power(bool on);

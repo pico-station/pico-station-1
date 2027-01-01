@@ -11,6 +11,16 @@
     #include <SDL3/SDL.h>
     #include "../pc/keys/keys.h"
 
+    static uint64_t start_ms;
+
+    static uint64_t get_time_milliseconds_epoch() {
+        struct timeval time;
+        gettimeofday(&time, NULL);
+        const int64_t s1 = time.tv_sec * 1000;
+        const int64_t s2 = time.tv_usec / 1000;
+        return s1 + s2;
+    }
+
     static uint32_t get_rand_32() {
         return SDL_rand_bits();
     }
@@ -32,6 +42,10 @@ static const api_t engine = {
 };
 
 bool init_engine() {
+    #ifdef BUILD_PC
+    start_ms = get_time_milliseconds_epoch();
+    #endif
+
     initialize_reader();
     
     button_register(BUTTON_B);
@@ -57,6 +71,8 @@ static void end_game() {
     #endif
 }
 
+static uint32_t future = 0;
+
 void engine_loop() {
     if (card_inserted() && game == nullptr)
     {
@@ -73,7 +89,11 @@ void engine_loop() {
 
     if (game != nullptr) {
         joystick_update();
-        game->update();
+        const int32_t diff = future - get_time_milliseconds();
+        if (diff <= 0) {
+            future = get_time_milliseconds() + 1000/game->fps;
+            game->update();
+        }
     }
 }
 
@@ -142,11 +162,7 @@ bool set_button_hold_callback_threshold(button_t button, uint32_t time_ms) {
 
 uint32_t get_time_milliseconds() {
     #ifdef BUILD_PC
-        struct timeval time;
-        gettimeofday(&time, NULL);
-        const int64_t s1 = time.tv_sec * 1000;
-        const int64_t s2 = time.tv_usec / 1000;
-        return s1 + s2;
+        return get_time_milliseconds_epoch() - start_ms;
     #else
         return to_ms_since_boot(get_absolute_time());
     #endif
